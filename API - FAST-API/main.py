@@ -1,4 +1,3 @@
-
 import pymysql
 import pymysql.cursors
 from fastapi import FastAPI, HTTPException, Depends, status
@@ -6,124 +5,45 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone, timedelta
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from fastapi.responses import FileResponse
 
-
-
-# SILAHKAN DI CLONE DAN DI RUN UNTUK MENCOBA API INI. JANGAN LUPA UNTUK MENGGANTI SECRET_KEY DENGAN KEY YANG LEBIH AMAN.
-#SAYA AKAN CEK DIPERTEMUAN SELANJUTNYA DAN SAYA BERHARAP SEMUA SUDAH BISA MENGGUNAKAN FASTAPI DAN JWT UNTUK AUTENTIKASI DAN CRUD.
-# FASTAPI
 app = FastAPI(
-    title="FastAPI CRUD + JWT",
-    version="1.0.0"
+    title="Sistem Stok & Penjualan Toko Sepatu + JWT",
+    version="2.1.0"
 )
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 # JWT CONFIGURATION
 SECRET_KEY = "rahasia_super_aman_ganti_dengan_key_acak"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
+
 # PASSWORD HASH
 pwd_context = CryptContext(
     schemes=["bcrypt"],
     deprecated="auto"
 )
+
 # HTTP BEARER
 security = HTTPBearer()
-# MODEL TRANSACTION
-class Transaction(BaseModel):
-    amount: float
-    type: str  # "income" atau "expense"
-    category: str
-    payment_method: Optional[str] = None  # "cash"/"ewallet" (khusus income)
-    date: Optional[str] = None  # format "YYYY-MM-DD"
-    month: Optional[str] = None  # format "YYYY-MM"
-    description: Optional[str] = None
 
-def resolve_payment_method(
-    tx_type: str,
-    payment_method: Optional[str],
-):
-    """Sumber pemasukan hanya untuk income: cash / ewallet."""
-    if tx_type == "income":
-        if payment_method not in ("cash", "ewallet"):
-            raise HTTPException(
-                status_code=400,
-                detail="Sumber pemasukan harus 'cash' atau 'ewallet'",
-            )
-        return payment_method
-    return None
-
-def resolve_date_month(
-    date_value: Optional[str],
-    month_value: Optional[str],
-):
-    """Kembalikan (month, date) yang sudah dinormalisasi.
-
-    Jika date diisi, month diturunkan dari date (7 karakter pertama).
-    """
-    date_str = None
-    if date_value:
-        try:
-            parsed = datetime.strptime(date_value, "%Y-%m-%d")
-        except ValueError:
-            raise HTTPException(
-                status_code=400,
-                detail="Format date harus YYYY-MM-DD",
-            )
-        date_str = parsed.strftime("%Y-%m-%d")
-        month_value = date_str[:7]
-    if not month_value:
-        raise HTTPException(
-            status_code=400,
-            detail="Tanggal atau bulan wajib diisi",
-        )
-    return month_value, date_str
-# MODEL LOGIN
-class LoginRequest(BaseModel):
-    username: str
-    password: str
-
-class RegisterRequest(BaseModel):
-    username: str
-    password: str
-    role: Optional[str] = "user"
-#Jika ingin mendapatkan hashed password bcrypt dari password seperti agung123, Anda bisa menggunakan Python dengan library bcrypt.
-#pip install bcrypt
-ppwd_context = CryptContext(
-    schemes=["bcrypt"],
-    deprecated="auto"
-)
-
-password = "agung123"
-
-hashed = pwd_context.hash(password)
-
-print("Password :", password)
-print("Hash     :", hashed)
-
-print(
-    "Verifikasi :",
-    pwd_context.verify(password, hashed)
-)
-# DATABASE
+# DATABASE CONFIG
 DB_HOST = "127.0.0.1"
 DB_PORT = 3306
 DB_USER = "root"
 DB_PASSWORD = ""
-DB_NAME = "kulyeah_db"
+DB_NAME = "sepatu_db"
 
 class DBConn:
     def __init__(self, conn):
@@ -151,6 +71,8 @@ def get_db():
         )
     )
 
+hashed_admin = pwd_context.hash("agung123")
+
 def init_db():
     conn = get_db()
     conn.execute(
@@ -160,41 +82,73 @@ def init_db():
         "role VARCHAR(20) NOT NULL)"
     )
     conn.execute(
-        "CREATE TABLE IF NOT EXISTS transactions ("
+        "CREATE TABLE IF NOT EXISTS products ("
+        "id INT AUTO_INCREMENT PRIMARY KEY, "
+        "name VARCHAR(100) NOT NULL, "
+        "brand VARCHAR(50) NOT NULL, "
+        "size INT NOT NULL, "
+        "price FLOAT NOT NULL, "
+        "stock INT NOT NULL)"
+    )
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS sales ("
         "id INT AUTO_INCREMENT PRIMARY KEY, "
         "username VARCHAR(50) NOT NULL, "
-        "amount FLOAT NOT NULL, "
-        "type VARCHAR(20) NOT NULL, "
-        "category VARCHAR(50) NOT NULL, "
-        "payment_method VARCHAR(20) NULL, "
-        "month VARCHAR(7) NOT NULL, "
-        "transaction_date DATE NULL, "
+        "product_id INT NOT NULL, "
+        "quantity INT NOT NULL, "
+        "total_price FLOAT NOT NULL, "
+        "sale_date DATE NULL, "
         "description TEXT)"
     )
-    existing_columns = {
-        row["COLUMN_NAME"]
-        for row in conn.execute(
-            "SELECT COLUMN_NAME FROM information_schema.COLUMNS "
-            "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'transactions'"
-        ).fetchall()
-    }
-    if "transaction_date" not in existing_columns:
-        conn.execute(
-            "ALTER TABLE transactions ADD COLUMN transaction_date DATE NULL"
-        )
-    if "payment_method" not in existing_columns:
-        conn.execute(
-            "ALTER TABLE transactions ADD COLUMN payment_method VARCHAR(20) NULL"
-        )
     conn.execute(
         "INSERT IGNORE INTO users (username, hashed_password, role) VALUES (%s, %s, %s)",
-        ("admin", hashed, "admin"),
+        ("admin", hashed_admin, "admin"),
     )
+    # Seed sample shoe products if table is empty
+    existing = conn.execute("SELECT COUNT(*) as cnt FROM products").fetchone()
+    if existing["cnt"] == 0:
+        samples = [
+            ("Nike Air Force 1", "Nike", 42, 1250000, 12),
+            ("Adidas Ultraboost", "Adidas", 41, 1800000, 8),
+            ("Converse Chuck Taylor", "Converse", 40, 750000, 20),
+            ("Vans Old Skool", "Vans", 43, 850000, 15),
+            ("New Balance 530", "New Balance", 41, 1400000, 10),
+            ("Formal Oxford Leather", "Buccheri", 42, 950000, 6),
+        ]
+        for p in samples:
+            conn.execute(
+                "INSERT INTO products (name, brand, size, price, stock) VALUES (%s, %s, %s, %s, %s)",
+                p
+            )
     conn.commit()
     conn.close()
 
 init_db()
 
+# PYDANTIC MODELS
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+class RegisterRequest(BaseModel):
+    username: str
+    password: str
+    role: Optional[str] = "user"
+
+class Product(BaseModel):
+    name: str
+    brand: str
+    size: int
+    price: float
+    stock: int
+
+class Sale(BaseModel):
+    product_id: int
+    quantity: int
+    sale_date: Optional[str] = None
+    description: Optional[str] = None
+
+# AUTH HELPERS
 def get_user(username: str):
     conn = get_db()
     user = conn.execute(
@@ -202,108 +156,58 @@ def get_user(username: str):
         (username,),
     ).fetchone()
     conn.close()
-    if user is None:
-        return None
-    return {
-        "username": user["username"],
-        "hashed_password": user["hashed_password"],
-        "role": user["role"],
-    }
-# VERIFY PASSWORD
-def verify_password(
-    plain_password: str,
-    hashed_password: str
-) -> bool:
+    return user
+
+def verify_password(plain: str, hashed: str) -> bool:
     try:
-        return pwd_context.verify(
-            plain_password,
-            hashed_password
-        )
+        return pwd_context.verify(plain, hashed)
     except Exception:
         return False
-    
-# CREATE JWT TOKEN
-def create_access_token(
-    data: dict,
-    expires_delta: Optional[timedelta] = None
-):
-    to_encode = data.copy()
-    expire = (
-        datetime.now(timezone.utc)
-        +
-        (
-            expires_delta
-            or timedelta(
-                minutes=ACCESS_TOKEN_EXPIRE_MINUTES
-            )
-        )
-    )
-    to_encode.update({
-        "exp": expire
-    })
-    encoded_jwt = jwt.encode(
-        to_encode,
-        SECRET_KEY,
-        algorithm=ALGORITHM
-    )
-    return encoded_jwt
-# GET CURRENT USER
 
-# GET CURRENT USER
-def get_current_user(
-    credentials: HTTPAuthorizationCredentials =
-        Depends(security)
-):
+def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
+    to_encode = data.copy()
+    expire = datetime.now(timezone.utc) + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
+    to_encode.update({"exp": expire})
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Token tidak valid atau telah kedaluwarsa.",
         headers={"WWW-Authenticate": "Bearer"},
     )
-
-    token = credentials.credentials
-
     try:
-        payload = jwt.decode(
-            token,
-            SECRET_KEY,
-            algorithms=[ALGORITHM]
-        )
-
+        payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
         username = payload.get("sub")
         role = payload.get("role")
-
         if not username or not role:
             raise credentials_exception
-
     except JWTError:
         raise credentials_exception
-
     user = get_user(username)
-
-    if user is None:
+    if not user:
         raise credentials_exception
-
     return user
-# ROOT
+
+# ROUTES
 @app.get("/")
 async def root():
     return {
-        "message": "FastAPI CRUD API is running",
-        "authentication": "JWT",
+        "message": "Sistem Stok & Penjualan Toko Sepatu API is running",
+        "authentication": "JWT"
     }
-# REGISTER
+
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy"}
+
 @app.post("/register")
 async def register(request: RegisterRequest):
     conn = get_db()
-    existing = conn.execute(
-        "SELECT username FROM users WHERE username = %s", (request.username,)
-    ).fetchone()
+    existing = conn.execute("SELECT username FROM users WHERE username = %s", (request.username,)).fetchone()
     if existing:
         conn.close()
-        raise HTTPException(
-            status_code=400,
-            detail="Username sudah terdaftar"
-        )
+        raise HTTPException(status_code=400, detail="Username sudah terdaftar")
     hashed_pwd = pwd_context.hash(request.password)
     conn.execute(
         "INSERT INTO users (username, hashed_password, role) VALUES (%s, %s, %s)",
@@ -313,318 +217,145 @@ async def register(request: RegisterRequest):
     conn.close()
     return {"message": f"User {request.username} berhasil didaftarkan"}
 
-# LOGIN
 @app.post("/login")
-async def login(
-    request: LoginRequest
-):
-    user = get_user(
-        request.username
-    )
-    # Username tidak ditemukan
-    if user is None:
-        raise HTTPException(
-            status_code=401,
-            detail="Username atau password salah",
-        )
-    # Cek password
-    password_valid = verify_password(
-        request.password,
-        user["hashed_password"]
-    )
-    if not password_valid:
-        raise HTTPException(
-            status_code=401,
-            detail="Username atau password salah",
-        )
-    # Generate JWT
-    access_token = create_access_token({
-        "sub":
-            user["username"],
-        "role":
-            user["role"],
-    })
-    return {
-        "access_token":
-            access_token,
-        "token_type":
-            "bearer",
-    }
-# CEK USER LOGIN
+async def login(request: LoginRequest):
+    user = get_user(request.username)
+    if not user or not verify_password(request.password, user["hashed_password"]):
+        raise HTTPException(status_code=401, detail="Username atau password salah")
+    token = create_access_token({"sub": user["username"], "role": user["role"]})
+    return {"access_token": token, "token_type": "bearer"}
+
 @app.get("/me")
-async def get_me(
-    current_user: dict =
-        Depends(get_current_user)
+async def get_me(current_user: dict = Depends(get_current_user)):
+    return {"username": current_user["username"], "role": current_user["role"]}
 
-):
-    return {
-        "username":
-            current_user["username"],
-        "role":
-            current_user["role"],
-    }
+# PRODUCTS (STOK SEPATU) CRUD
+@app.get("/products")
+async def get_products(current_user: dict = Depends(get_current_user)):
+    conn = get_db()
+    rows = conn.execute("SELECT * FROM products ORDER BY id DESC").fetchall()
+    conn.close()
+    return {"products": rows}
 
-# CREATE TRANSACTION - JWT SUDAH LOGIN
-@app.post("/transactions")
-async def create_transaction(
-    transaction: Transaction,
-    current_user: dict = Depends(get_current_user),
-):
-    if transaction.type not in ("income", "expense"):
-        raise HTTPException(
-            status_code=400,
-            detail="Type harus 'income' atau 'expense'",
-        )
-    month, date_str = resolve_date_month(transaction.date, transaction.month)
-    payment_method = resolve_payment_method(transaction.type, transaction.payment_method)
+@app.post("/products")
+async def create_product(product: Product, current_user: dict = Depends(get_current_user)):
     conn = get_db()
     cursor = conn.execute(
-        "INSERT INTO transactions (username, amount, type, category, payment_method, month, transaction_date, description) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
-        (
-            current_user["username"],
-            transaction.amount,
-            transaction.type,
-            transaction.category,
-            payment_method,
-            month,
-            date_str,
-            transaction.description,
-        ),
+        "INSERT INTO products (name, brand, size, price, stock) VALUES (%s, %s, %s, %s, %s)",
+        (product.name, product.brand, product.size, product.price, product.stock)
     )
     conn.commit()
     new_id = cursor.lastrowid
     conn.close()
-    conn = get_db()
-    created = conn.execute(
-        "SELECT * FROM transactions WHERE id = %s", (new_id,)
-    ).fetchone()
-    conn.close()
-    return {
-        "message": f"Transaction {new_id} created successfully",
-        "transaction": {
-            "id": created["id"],
-            "username": created["username"],
-            "amount": created["amount"],
-            "type": created["type"],
-            "category": created["category"],
-            "payment_method": created["payment_method"],
-            "month": created["month"],
-            "date": str(created["transaction_date"]) if created["transaction_date"] else None,
-            "description": created["description"],
-        },
-    }
+    return {"message": "Data sepatu berhasil ditambahkan", "id": new_id}
 
-# READ - GET ALL TRANSACTIONS (FILTER BY MONTH)
-@app.get("/transactions")
-async def get_transactions(
-    month: Optional[str] = None,
-    current_user: dict = Depends(get_current_user),
-):
+@app.put("/products/{product_id}")
+async def update_product(product_id: int, product: Product, current_user: dict = Depends(get_current_user)):
     conn = get_db()
-    if month:
-        rows = conn.execute(
-            "SELECT * FROM transactions WHERE username = %s AND month = %s",
-            (current_user["username"], month),
-        ).fetchall()
-    else:
-        rows = conn.execute(
-            "SELECT * FROM transactions WHERE username = %s",
-            (current_user["username"],),
-        ).fetchall()
-    conn.close()
-    user_transactions = [
-        {
-            "id": row["id"],
-            "username": row["username"],
-            "amount": row["amount"],
-            "type": row["type"],
-            "category": row["category"],
-            "payment_method": row["payment_method"],
-            "month": row["month"],
-            "date": str(row["transaction_date"]) if row["transaction_date"] else None,
-            "description": row["description"],
-        }
-        for row in rows
-    ]
-    return {
-        "transactions": user_transactions,
-    }
-
-# SUMMARY - TOTAL INCOME VS EXPENSE PER BULAN + SPENDING PER CATEGORY
-@app.get("/transactions/summary")
-async def get_transaction_summary(
-    month: Optional[str] = None,
-    current_user: dict = Depends(get_current_user),
-):
-    conn = get_db()
-    if month:
-        rows = conn.execute(
-            "SELECT * FROM transactions WHERE username = %s AND month = %s",
-            (current_user["username"], month),
-        ).fetchall()
-    else:
-        rows = conn.execute(
-            "SELECT * FROM transactions WHERE username = %s",
-            (current_user["username"],),
-        ).fetchall()
-    conn.close()
-    user_transactions = [
-        {
-            "id": row["id"],
-            "username": row["username"],
-            "amount": row["amount"],
-            "type": row["type"],
-            "category": row["category"],
-            "payment_method": row["payment_method"],
-            "month": row["month"],
-            "date": str(row["transaction_date"]) if row["transaction_date"] else None,
-            "description": row["description"],
-        }
-        for row in rows
-    ]
-    total_income = sum(
-        tx["amount"] for tx in user_transactions if tx["type"] == "income"
+    existing = conn.execute("SELECT * FROM products WHERE id = %s", (product_id,)).fetchone()
+    if not existing:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Sepatu tidak ditemukan")
+    conn.execute(
+        "UPDATE products SET name = %s, brand = %s, size = %s, price = %s, stock = %s WHERE id = %s",
+        (product.name, product.brand, product.size, product.price, product.stock, product_id)
     )
-    total_expense = sum(
-        tx["amount"] for tx in user_transactions if tx["type"] == "expense"
+    conn.commit()
+    conn.close()
+    return {"message": "Data sepatu berhasil diupdate"}
+
+@app.delete("/products/{product_id}")
+async def delete_product(product_id: int, current_user: dict = Depends(get_current_user)):
+    conn = get_db()
+    existing = conn.execute("SELECT * FROM products WHERE id = %s", (product_id,)).fetchone()
+    if not existing:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Sepatu tidak ditemukan")
+    conn.execute("DELETE FROM products WHERE id = %s", (product_id,))
+    conn.commit()
+    conn.close()
+    return {"message": "Sepatu berhasil dihapus"}
+
+# SALES & STOCK REDUCTION (PENJUALAN & STOK BERKURANG)
+@app.post("/sales")
+async def create_sale(sale: Sale, current_user: dict = Depends(get_current_user)):
+    conn = get_db()
+    prod = conn.execute("SELECT * FROM products WHERE id = %s", (sale.product_id,)).fetchone()
+    if not prod:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Sepatu tidak ditemukan")
+    
+    if sale.quantity <= 0:
+        conn.close()
+        raise HTTPException(status_code=400, detail="Jumlah pembelian harus lebih dari 0")
+        
+    if prod["stock"] < sale.quantity:
+        conn.close()
+        raise HTTPException(status_code=400, detail=f"Stok sepatu tidak cukup! Stok tersisa di database: {prod['stock']} pasang")
+    
+    new_stock = prod["stock"] - sale.quantity
+    total_price = prod["price"] * sale.quantity
+    sale_date = sale.sale_date or datetime.now().strftime("%Y-%m-%d")
+    
+    # Update / Reduce product stock in database (Stok menghilang/berkurang saat laku terjual)
+    conn.execute("UPDATE products SET stock = %s WHERE id = %s", (new_stock, sale.product_id))
+    
+    # Record sale
+    cursor = conn.execute(
+        "INSERT INTO sales (username, product_id, quantity, total_price, sale_date, description) VALUES (%s, %s, %s, %s, %s, %s)",
+        (current_user["username"], sale.product_id, sale.quantity, total_price, sale_date, sale.description)
     )
-    category_totals = {}
-    for tx in user_transactions:
-        if tx["type"] == "expense":
-            category_totals[tx["category"]] = (
-                category_totals.get(tx["category"], 0) + tx["amount"]
-            )
-    spending_per_category = [
-        {"category": category, "amount": total}
-        for category, total in category_totals.items()
-    ]
+    conn.commit()
+    sale_id = cursor.lastrowid
+    conn.close()
+    
     return {
-        "month": month,
-        "total_income": total_income,
-        "total_expense": total_expense,
-        "spending_per_category": spending_per_category,
+        "message": "Penjualan berhasil dicatat dan stok sepatu di database telah dikurangi/dihilangkan.",
+        "sale_id": sale_id,
+        "product_name": f"{prod['brand']} {prod['name']} (Size {prod['size']})",
+        "quantity_sold": sale.quantity,
+        "remaining_stock": new_stock,
+        "total_price": total_price
     }
 
-# DAFTAR BULAN YANG PUNYA TRANSAKSI (UNTUK RENTANG DROPDOWN)
-@app.get("/transactions/months")
-async def get_transaction_months(
-    current_user: dict = Depends(get_current_user),
-):
+@app.get("/sales")
+async def get_sales(current_user: dict = Depends(get_current_user)):
     conn = get_db()
     rows = conn.execute(
-        "SELECT DISTINCT month FROM transactions WHERE username = %s ORDER BY month DESC",
-        (current_user["username"],),
+        "SELECT s.*, p.name, p.brand, p.size FROM sales s JOIN products p ON s.product_id = p.id ORDER BY s.id DESC"
     ).fetchall()
     conn.close()
+    sales_list = [
+        {
+            "id": r["id"],
+            "username": r["username"],
+            "product_name": f"{r['brand']} {r['name']} (Size {r['size']})",
+            "quantity": r["quantity"],
+            "total_price": r["total_price"],
+            "date": str(r["sale_date"]) if r["sale_date"] else None,
+            "description": r["description"]
+        }
+        for r in rows
+    ]
+    return {"sales": sales_list}
+
+@app.get("/sales/summary")
+async def get_sales_summary(current_user: dict = Depends(get_current_user)):
+    conn = get_db()
+    sales = conn.execute("SELECT * FROM sales").fetchall()
+    products = conn.execute("SELECT * FROM products").fetchall()
+    conn.close()
+    total_revenue = sum(s["total_price"] for s in sales)
+    total_items_sold = sum(s["quantity"] for s in sales)
+    total_stock_available = sum(p["stock"] for p in products)
     return {
-        "months": [row["month"] for row in rows],
+        "total_revenue": total_revenue,
+        "total_items_sold": total_items_sold,
+        "total_stock_available": total_stock_available,
+        "total_products": len(products)
     }
 
-# UPDATE - PUT
-@app.put("/transactions/{transaction_id}")
-async def update_transaction(
-    transaction_id: int,
-    transaction: Transaction,
-    current_user: dict = Depends(get_current_user),
-):
-    conn = get_db()
-    existing = conn.execute(
-        "SELECT * FROM transactions WHERE id = %s",
-        (transaction_id,),
-    ).fetchone()
-    conn.close()
-    if existing is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Transaction not found",
-        )
-    if existing["username"] != current_user["username"]:
-        raise HTTPException(
-            status_code=403,
-            detail="You are not allowed to update this transaction",
-        )
-    if transaction.type not in ("income", "expense"):
-        raise HTTPException(
-            status_code=400,
-            detail="Type harus 'income' atau 'expense'",
-        )
-    month, date_str = resolve_date_month(transaction.date, transaction.month)
-    payment_method = resolve_payment_method(transaction.type, transaction.payment_method)
-    conn = get_db()
-    conn.execute(
-        "UPDATE transactions SET amount = %s, type = %s, category = %s, payment_method = %s, month = %s, transaction_date = %s, description = %s WHERE id = %s",
-        (transaction.amount, transaction.type, transaction.category, payment_method, month, date_str, transaction.description, transaction_id),
-    )
-    conn.commit()
-    conn.close()
-    conn = get_db()
-    updated = conn.execute(
-        "SELECT * FROM transactions WHERE id = %s", (transaction_id,)
-    ).fetchone()
-    conn.close()
-    return {
-        "message": f"Transaction {transaction_id} updated successfully",
-        "transaction": {
-            "id": updated["id"],
-            "username": updated["username"],
-            "amount": updated["amount"],
-            "type": updated["type"],
-            "category": updated["category"],
-            "payment_method": updated["payment_method"],
-            "month": updated["month"],
-            "date": str(updated["transaction_date"]) if updated["transaction_date"] else None,
-            "description": updated["description"],
-        },
-    }
-
-# DELETE
-@app.delete("/transactions/{transaction_id}")
-async def delete_transaction(
-    transaction_id: int,
-    current_user: dict = Depends(get_current_user),
-):
-    conn = get_db()
-    existing = conn.execute(
-        "SELECT * FROM transactions WHERE id = %s",
-        (transaction_id,),
-    ).fetchone()
-    conn.close()
-    if existing is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Transaction not found",
-        )
-    if existing["username"] != current_user["username"]:
-        raise HTTPException(
-            status_code=403,
-            detail="You are not allowed to delete this transaction",
-        )
-    conn = get_db()
-    conn.execute("DELETE FROM transactions WHERE id = %s", (transaction_id,))
-    conn.commit()
-    conn.close()
-    return {
-        "message": f"Transaction {transaction_id} deleted successfully",
-        "deleted_transaction": {
-            "id": existing["id"],
-            "username": existing["username"],
-            "amount": existing["amount"],
-            "type": existing["type"],
-            "category": existing["category"],
-            "payment_method": existing["payment_method"],
-            "month": existing["month"],
-            "date": str(existing["transaction_date"]) if existing["transaction_date"] else None,
-            "description": existing["description"],
-        },
-    }
-
-# SERVE FRONTEND STATIC
+# FRONTEND STATIC
 @app.get("/frontend")
 async def frontend():
-    return FileResponse(
-        path="static/index.html",
-        media_type="text/html",
-    )
-
-#pip install fastapi uvicorn python-jose[cryptography] passlib[bcrypt]
+    return FileResponse(path="static/index.html", media_type="text/html")

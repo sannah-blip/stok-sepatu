@@ -3,78 +3,69 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catatan Keuangan</title>
+  <title>Sistem Stok & Penjualan Toko Sepatu</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap');
 
     :root {
-      --bg-dark: #232a1c;
-      --sage: #a7ab8bd0;
-      --ink: #1b1c17;
-      --ink-soft: #26281f;
-      --cream: #f2ede0;
-      --cream-soft: #fffdf6;
-      --mint: #c7e5a8;
-      --mint-strong: #b3dd8a;
-      --text-light: #f2efe4;
-      --text-muted: #a9ab9b;
-      --text-dark: #1d1e18;
-      --text-dark-muted: #6f7161;
+      --bg-dark: #181d22;
+      --sage: #85909d;
+      --ink: #13171b;
+      --ink-soft: #1d232a;
+      --cream: #eaeef2;
+      --cream-soft: #f8fafc;
+      --mint: #86efac;
+      --mint-strong: #4ade80;
+      --text-light: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dark: #0f172a;
+      --text-dark-muted: #475569;
       --line-light: rgba(255, 255, 255, 0.08);
-      --line-dark: rgba(29, 30, 24, 0.14);
+      --line-dark: rgba(15, 23, 42, 0.14);
     }
 
     * { box-sizing: border-box; }
 
-    html { -webkit-text-size-adjust: 100%; }
-
     body {
-      font-family: "Montserrat", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-family: "Montserrat", "Segoe UI", system-ui, sans-serif;
       min-height: 100vh;
       margin: 0;
       padding: 40px 20px;
       color: var(--text-light);
       background-color: var(--bg-dark);
       background-image:
-        radial-gradient(circle at 12% 8%, rgba(199, 229, 168, 0.12), transparent 42%),
-        radial-gradient(circle at 88% 92%, rgba(199, 229, 168, 0.08), transparent 42%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
-      background-size: auto, auto, 160px 160px;
+        radial-gradient(circle at 10% 10%, rgba(134, 239, 172, 0.1), transparent 45%),
+        radial-gradient(circle at 90% 90%, rgba(134, 239, 172, 0.06), transparent 45%);
       background-attachment: fixed;
     }
 
     .container {
       width: 100%;
-      max-width: 940px;
+      max-width: 1050px;
       margin: 0 auto;
       padding: 30px;
-      border-radius: 36px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
       background-color: var(--sage);
-      background-image:
-        radial-gradient(circle at 78% 4%, rgba(255, 255, 255, 0.3), transparent 46%),
-        radial-gradient(circle at 6% 94%, rgba(35, 42, 28, 0.22), transparent 52%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
-      background-size: auto, auto, 160px 160px;
-      box-shadow: 0 40px 90px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      box-shadow: 0 40px 90px rgba(0, 0, 0, 0.45);
     }
 
     h1 {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       width: fit-content;
       margin: 0 auto 24px;
-      padding: 11px 24px;
+      padding: 12px 26px;
       border-radius: 999px;
-      background: rgba(27, 28, 23, 0.92);
+      background: rgba(19, 23, 27, 0.95);
       color: var(--text-light);
       font-family: "Poppins", "Montserrat", sans-serif;
       font-size: 13px;
       font-weight: 600;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
     }
 
     h1::before {
@@ -83,7 +74,6 @@
       height: 8px;
       border-radius: 50%;
       background: var(--mint);
-      box-shadow: 0 0 0 3px rgba(199, 229, 168, 0.2);
     }
 
     h2 {
@@ -92,7 +82,6 @@
       font-family: "Poppins", "Montserrat", sans-serif;
       font-size: 17px;
       font-weight: 600;
-      letter-spacing: -0.01em;
     }
 
     .card {
@@ -102,7 +91,6 @@
       border-radius: 24px;
       background: var(--ink-soft);
       color: var(--text-light);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 
     .container > .card {
@@ -110,11 +98,10 @@
       padding: 26px;
       border-radius: 30px;
       background: var(--ink);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
 
     #login-card {
-      max-width: 440px;
+      max-width: 420px;
       margin: 0 auto;
       padding: 26px;
       border: 1px solid var(--line-light);
@@ -123,9 +110,9 @@
     }
 
     #login-card h2 {
-      margin-bottom: 18px;
       text-align: center;
       font-size: 20px;
+      margin-bottom: 18px;
     }
 
     input, select, button {
@@ -133,7 +120,7 @@
       font-family: inherit;
       font-size: 14px;
       border-radius: 999px;
-      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+      transition: all 0.18s ease;
     }
 
     input, select {
@@ -142,15 +129,14 @@
       border: 1px solid var(--line-dark);
       background: var(--cream-soft);
       color: var(--text-dark);
-      color-scheme: light;
     }
 
     input::placeholder { color: var(--text-dark-muted); }
 
     input:focus, select:focus {
       outline: none;
-      border-color: #7f945c;
-      box-shadow: 0 0 0 3px rgba(143, 174, 99, 0.28);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
     }
 
     button {
@@ -160,9 +146,8 @@
       background: var(--mint);
       color: var(--text-dark);
       font-weight: 600;
-      letter-spacing: 0.01em;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(27, 28, 23, 0.14);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
     }
 
     button:hover {
@@ -170,204 +155,50 @@
       transform: translateY(-1px);
     }
 
-    button:active {
-      background: var(--ink);
-      color: var(--text-light);
-      transform: translateY(0);
-      box-shadow: none;
-    }
-
     button.danger {
-      border-color: rgba(255, 120, 100, 0.45);
       background: transparent;
-      color: #ffb4a8;
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
       box-shadow: none;
     }
 
     button.danger:hover {
-      border-color: rgba(255, 120, 100, 0.7);
-      background: rgba(255, 120, 100, 0.14);
-      color: #ffd0c8;
+      background: rgba(239, 68, 68, 0.15);
+      color: #fee2e2;
       transform: none;
-    }
-
-    .type-toggle {
-      display: flex;
-      gap: 10px;
-      margin: 6px 0 12px;
-    }
-
-    .type-toggle .type-btn {
-      width: auto;
-      flex: 1;
-      margin: 0;
-      background: var(--cream-soft);
-      border: 1px solid var(--line-dark);
-      color: var(--text-dark-muted);
-      box-shadow: none;
-    }
-
-    .type-toggle .type-btn:hover {
-      background: rgba(29, 30, 24, 0.06);
-      color: var(--text-dark);
-      transform: none;
-    }
-
-    .type-toggle .type-btn.active[data-type="expense"] {
-      background: #dc2626;
-      border-color: #dc2626;
-      color: #fff;
-    }
-
-    .type-toggle .type-btn.active[data-type="income"] {
-      background: #16a34a;
-      border-color: #16a34a;
-      color: #fff;
-    }
-
-    .source-wrap { margin: 0 0 12px; }
-
-    .source-toggle {
-      display: flex;
-      gap: 10px;
-      margin-top: 4px;
-    }
-
-    .source-toggle .source-btn {
-      width: auto;
-      flex: 1;
-      margin: 0;
-      background: var(--cream-soft);
-      border: 1px solid var(--line-dark);
-      color: var(--text-dark-muted);
-      box-shadow: none;
-    }
-
-    .source-toggle .source-btn:hover {
-      background: rgba(29, 30, 24, 0.06);
-      color: var(--text-dark);
-      transform: none;
-    }
-
-    .source-toggle .source-btn.active {
-      background: var(--mint-strong);
-      border-color: #7f945c;
-      color: var(--text-dark);
-    }
-
-    .quick-cats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 2px 0 10px;
-    }
-
-    .quick-cats .chip {
-      width: auto;
-      margin: 0;
-      padding: 8px 14px;
-      border: 1px solid var(--line-dark);
-      border-radius: 999px;
-      background: var(--cream-soft);
-      color: var(--text-dark-muted);
-      font-size: 12px;
-      font-weight: 600;
-      box-shadow: none;
-    }
-
-    .quick-cats .chip:hover {
-      background: var(--mint);
-      color: var(--text-dark);
-      transform: none;
-    }
-
-    .quick-cats .chip.active {
-      background: var(--mint-strong);
-      border-color: #7f945c;
-      color: var(--text-dark);
-    }
-
-    .row {
-      display: flex;
-      gap: 12px;
-      margin-top: 6px;
-    }
-
-    .row > * {
-      flex: 1;
-      min-width: 0;
-      margin: 0;
     }
 
     .summary-grid {
       display: flex;
       gap: 12px;
-      margin-bottom: 8px;
-      text-align: left;
+      margin-bottom: 16px;
     }
 
     .summary-grid > div {
       flex: 1;
-      min-width: 0;
       padding: 18px;
-      border: 1px solid var(--line-light);
       border-radius: 18px;
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .summary-grid > div:nth-child(1) {
-      border-color: transparent;
       background: var(--cream);
       color: var(--text-dark);
     }
 
-    .summary-grid > div:nth-child(2) {
-      border-color: transparent;
-      background: #b7bd9a;
-      color: var(--text-dark);
-    }
-
-    .summary-grid > div:nth-child(3) {
-      border-color: transparent;
-      background: var(--mint);
-      color: var(--text-dark);
-    }
+    .summary-grid > div:nth-child(2) { background: #cbd5e1; }
+    .summary-grid > div:nth-child(3) { background: var(--mint); }
 
     .summary-grid h3 {
       margin: 0 0 6px;
-      color: inherit;
       font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      opacity: 0.68;
+      opacity: 0.7;
     }
 
     .summary-grid p {
       margin: 0;
-      color: inherit;
-      font-family: "Poppins", "Montserrat", sans-serif;
-      font-size: clamp(18px, 4vw, 26px);
+      font-family: "Poppins", sans-serif;
+      font-size: clamp(18px, 3vw, 24px);
       font-weight: 700;
-      letter-spacing: -0.03em;
-      font-variant-numeric: tabular-nums;
-      overflow-wrap: anywhere;
-    }
-
-    #content > .card:first-child { margin-top: 0; }
-
-    #content > .card:nth-child(2) {
-      border-color: transparent;
-      background: var(--cream);
-      color: var(--text-dark);
-    }
-
-    #content > .card:nth-child(2) h2 { color: var(--text-dark); }
-
-    #content > .card:nth-child(2) input,
-    #content > .card:nth-child(2) select {
-      border-color: var(--line-dark);
-      background: var(--cream-soft);
     }
 
     table {
@@ -380,14 +211,12 @@
 
     th {
       padding: 8px 12px;
-      border: none;
       color: var(--text-muted);
       font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
       text-align: left;
       text-transform: uppercase;
-      white-space: nowrap;
     }
 
     td {
@@ -397,64 +226,22 @@
       background: rgba(255, 255, 255, 0.04);
       color: var(--text-light);
       text-align: left;
-      font-variant-numeric: tabular-nums;
     }
 
-    td:first-child {
-      border-left: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 14px 0 0 14px;
-    }
-
-    td:last-child {
-      border-right: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 0 14px 14px 0;
-    }
-
-    tbody tr:hover td { background: rgba(255, 255, 255, 0.07); }
+    td:first-child { border-left: 1px solid rgba(255, 255, 255, 0.05); border-radius: 14px 0 0 14px; }
+    td:last-child { border-right: 1px solid rgba(255, 255, 255, 0.05); border-radius: 0 14px 14px 0; }
 
     td button {
       width: auto;
       margin: 2px;
-      padding: 8px 14px;
+      padding: 6px 12px;
       font-size: 12px;
     }
 
-    .bar-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 10px 0;
-    }
-
-    .bar-row .label {
-      width: 120px;
-      overflow: hidden;
-      color: var(--text-muted);
-      font-size: 13px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .bar-row .track {
-      flex: 1;
-      height: 14px;
-      overflow: hidden;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .bar-row .fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #a9d47a, var(--mint));
-    }
-
-    .bar-row .value {
-      width: 96px;
-      color: var(--mint);
-      font-size: 13px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
     }
 
     #msg {
@@ -463,144 +250,96 @@
       text-align: center;
       border-radius: 999px;
     }
-
     #msg:empty { display: none; }
+    #msg:not(:empty) { padding: 12px 18px; border: 1px solid var(--line-light); }
+    #msg.error { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+    #msg.success { background: rgba(134, 239, 172, 0.15); color: #bbf7d0; }
 
-    #msg:not(:empty) {
-      padding: 12px 18px;
-      border: 1px solid var(--line-light);
-    }
-
-    #msg.error {
-      border-color: rgba(255, 120, 100, 0.3);
-      background: rgba(255, 120, 100, 0.12);
-      color: #ffb4a8;
-    }
-
-    #msg.success {
-      border-color: rgba(199, 229, 168, 0.3);
-      background: rgba(199, 229, 168, 0.12);
-      color: #d7efbc;
-    }
-
-    ::selection {
-      background: var(--mint);
-      color: var(--text-dark);
-    }
-
-    @media (max-width: 720px) {
-      body { padding: 20px 12px; }
-
-      .container {
-        padding: 18px;
-        border-radius: 26px;
-      }
-
-      .container > .card {
-        padding: 18px;
-        border-radius: 24px;
-      }
-
-      .card {
-        padding: 18px;
-        border-radius: 20px;
-      }
-
-      h1 {
-        padding: 10px 18px;
-        font-size: 12px;
-      }
-
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
       .summary-grid { flex-direction: column; }
-
-      .row {
-        flex-direction: column;
-        gap: 0;
-      }
-
-      .bar-row {
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-
-      .bar-row .label {
-        width: 100%;
-        white-space: normal;
-      }
-
-      .bar-row .track { min-width: 60%; }
-
-      .bar-row .value { width: auto; }
-
-      #tx-table {
-        display: block;
-        overflow-x: auto;
-        white-space: nowrap;
-      }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-      <h1 style="margin: 0;">Catatan Keuangan</h1>
-      <button id="logout-btn" onclick="doLogout()" hidden style="background: #dc2626; width: auto; padding: 8px 16px; cursor: pointer;">Logout</button>
+      <h1 style="margin: 0;">Sistem Stok & Penjualan Toko Sepatu</h1>
+      <button id="logout-btn" onclick="doLogout()" hidden style="background: #ef4444; color: #fff; width: auto; padding: 8px 16px;">Logout</button>
     </div>
+
     <div class="card">
       <div id="login-card">
-        <h2>Login</h2>
-        <input id="username" placeholder="Username" />
-        <input id="password" type="password" placeholder="Password" />
+        <h2>Login Kasir / Admin</h2>
+        <input id="username" placeholder="Username (contoh: admin)" value="admin" />
+        <input id="password" type="password" placeholder="Password (contoh: agung123)" value="agung123" />
         <button id="login-btn" onclick="doLogin()">Login</button>
       </div>
+
       <div id="content" hidden>
-        <div class="card" id="summary-card">
-          <h2 id="summary-title">Ringkasan Bulan</h2>
-          <label for="filter-month" style="display:block;margin:4px 0;color:var(--text-muted);font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;">Pilih Bulan</label>
-          <select id="filter-month" onchange="loadData()"></select>
-          <div class="summary-grid">
-            <div><h3>Income</h3><p id="total-income">0</p></div>
-            <div><h3>Expense</h3><p id="total-expense">0</p></div>
-            <div><h3>Net</h3><p id="total-net">0</p></div>
-          </div>
-          <h2 style="margin-top:16px">Pengeluaran per Kategori</h2>
-          <div id="category-chart"></div>
+        <!-- Summary Cards -->
+        <div class="summary-grid">
+          <div><h3>Total Omset Penjualan</h3><p id="sum-revenue">Rp 0</p></div>
+          <div><h3>Sepatu Terjual</h3><p id="sum-sold">0 pasang</p></div>
+          <div><h3>Stok Toko Tersedia</h3><p id="sum-stock">0 pasang</p></div>
         </div>
-        <div class="card">
-          <h2>Tambah Transaksi</h2>
-          <input type="hidden" id="type" value="expense" />
-          <input type="hidden" id="payment_method" value="cash" />
-          <div class="type-toggle">
-            <button type="button" class="type-btn active" data-type="expense" onclick="setType('expense')">Expense</button>
-            <button type="button" class="type-btn" data-type="income" onclick="setType('income')">Income</button>
+
+        <div class="grid-2">
+          <!-- Form Penjualan / Kasir Toko Sepatu -->
+          <div class="card" style="margin-top:0">
+            <h2>Kasir Penjualan Sepatu</h2>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:0;">Stok sepatu di database akan otomatis berkurang/menghilang saat laku terjual.</p>
+            <label style="font-size:11px; font-weight:600; text-transform:uppercase; color:var(--text-muted);">Pilih Sepatu & Ukuran</label>
+            <select id="sale-product-id"></select>
+            <input id="sale-quantity" type="number" placeholder="Jumlah Beli (Pasang)" min="1" value="1" />
+            <input id="sale-date" type="date" />
+            <input id="sale-description" placeholder="Catatan / Nama Pembeli (Opsional)" />
+            <button onclick="doSell()">Proses Penjualan & Kurangi Stok</button>
           </div>
-          <div id="source-wrap" class="source-wrap" hidden>
-            <label style="margin:0 0 4px;font-size:13px;color:var(--text-dark-muted)">Sumber Pemasukan</label>
-            <div class="source-toggle">
-              <button type="button" class="source-btn active" data-source="cash" onclick="setSource('cash')">Cash</button>
-              <button type="button" class="source-btn" data-source="ewallet" onclick="setSource('ewallet')">E-Wallet</button>
+
+          <!-- Form Tambah / Edit Stok Sepatu -->
+          <div class="card" style="margin-top:0">
+            <h2 id="product-form-title">Tambah Model Sepatu Baru</h2>
+            <input type="hidden" id="product-id" />
+            <input id="prod-name" placeholder="Model Sepatu (contoh: Air Force 1)" />
+            <input id="prod-brand" placeholder="Merek (contoh: Nike, Adidas, Converse)" />
+            <input id="prod-size" type="number" placeholder="Ukuran / Size (contoh: 42)" min="20" max="50" />
+            <input id="prod-price" type="number" placeholder="Harga Jual (Rp)" step="500" />
+            <input id="prod-stock" type="number" placeholder="Jumlah Stok Awal (Pasang)" min="0" />
+            <div style="display:flex; gap:8px;">
+              <button id="prod-save-btn" onclick="saveProduct()">Simpan Sepatu</button>
+              <button id="prod-cancel-btn" onclick="resetProductForm()" class="danger" hidden>Batal</button>
             </div>
           </div>
-          <input id="amount" type="number" placeholder="Nominal" step="0.01" />
-          <input id="category" placeholder="Kategori (makanan, transport, dll)" />
-          <div class="quick-cats">
-            <button type="button" class="chip" data-category="makan" onclick="setCategory('makan')">Makan</button>
-            <button type="button" class="chip" data-category="transport" onclick="setCategory('transport')">Transport</button>
-            <button type="button" class="chip" data-category="shopping" onclick="setCategory('shopping')">Shopping</button>
-          </div>
-          <input id="date" type="date" />
-          <input id="description" placeholder="Deskripsi" />
-          <button id="save-btn" onclick="doCreate()">Simpan</button>
         </div>
+
+        <!-- Daftar Stok Sepatu di Database -->
         <div class="card">
-          <h2>Daftar Transaksi</h2>
-          <button onclick="loadData()">Refresh</button>
-          <table id="tx-table">
-            <thead>
-              <tr><th>ID</th><th>Type</th><th>Amount</th><th>Category</th><th>Source</th><th>Date</th><th>Description</th><th></th></tr>
-            </thead>
-            <tbody id="tx-body"></tbody>
-          </table>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2>Stok Sepatu di Database</h2>
+            <button onclick="loadAll()" style="width:auto; padding:8px 16px;">Refresh Data</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Merek & Model</th><th>Size</th><th>Harga</th><th>Stok Gudang</th><th>Aksi</th></tr>
+              </thead>
+              <tbody id="product-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Riwayat Penjualan -->
+        <div class="card">
+          <h2>Riwayat Penjualan Sepatu</h2>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Kasir</th><th>Sepatu & Size</th><th>Qty</th><th>Total Harga</th><th>Tanggal</th><th>Catatan</th></tr>
+              </thead>
+              <tbody id="sales-body"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -610,14 +349,6 @@
   <script>
     const API = window.location.origin;
     const TOKEN_KEY = "jwt_token";
-    const FILTER_KEY = "filter_month";
-    const MONTH_NAMES = [
-      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-      "Juli", "Agustus", "September", "Oktober", "November", "Desember",
-    ];
-    let currentMonth = new Date().toISOString().slice(0, 7);
-    let editingId = null;
-    let txList = [];
 
     function getToken() { return localStorage.getItem(TOKEN_KEY); }
     function headers() {
@@ -631,131 +362,30 @@
       el.className = isError ? "error" : "success";
     }
 
-    function formatMonth(ym) {
-      if (!ym) return "";
-      const parts = ym.split("-");
-      const idx = parseInt(parts[1], 10) - 1;
-      return (MONTH_NAMES[idx] || parts[1]) + " " + parts[0];
-    }
-
-    function setType(type) {
-      const val = type === "income" ? "income" : "expense";
-      document.getElementById("type").value = val;
-      document.querySelectorAll(".type-toggle .type-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.type === val);
-      });
-      const sourceWrap = document.getElementById("source-wrap");
-      if (sourceWrap) sourceWrap.hidden = val !== "income";
-      const amt = document.getElementById("amount");
-      amt.style.borderColor = val === "expense" ? "#dc2626" : "#16a34a";
-      renderCategoryChips(val);
-    }
-
-    function setSource(source) {
-      const val = source === "ewallet" ? "ewallet" : "cash";
-      document.getElementById("payment_method").value = val;
-      document.querySelectorAll(".source-toggle .source-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.source === val);
-      });
-    }
-    window.setSource = setSource;
-
-    function formatSource(pm) {
-      if (pm === "cash") return "Cash";
-      if (pm === "ewallet") return "E-Wallet";
-      return "-";
-    }
-
-    const CATEGORY_SETS = {
-      expense: ["Makan", "Transport", "Shopping"],
-      income: ["Gaji", "Bonus", "Investasi"],
-    };
-
-    function renderCategoryChips(type) {
-      const wrap = document.querySelector(".quick-cats");
-      if (!wrap) return;
-      wrap.innerHTML = "";
-      for (const name of CATEGORY_SETS[type] || []) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip";
-        btn.dataset.category = name.toLowerCase();
-        btn.textContent = name;
-        btn.addEventListener("click", () => setCategory(name.toLowerCase()));
-        wrap.appendChild(btn);
-      }
-      updateCategoryChips();
-    }
-
-    function updateCategoryChips() {
-      const val = document.getElementById("category").value.trim().toLowerCase();
-      document.querySelectorAll(".quick-cats .chip").forEach(chip => {
-        chip.classList.toggle("active", chip.dataset.category === val);
-      });
-    }
-
-    function setCategory(name) {
-      document.getElementById("category").value = name;
-      updateCategoryChips();
-    }
-
-    function monthOptions(minYear, maxYear, selected) {
-      const sel = document.getElementById("filter-month");
-      sel.innerHTML = "";
-      for (let y = maxYear; y >= minYear; y--) {
-        const group = document.createElement("optgroup");
-        group.label = String(y);
-        for (let m = 12; m >= 1; m--) {
-          const value = y + "-" + String(m).padStart(2, "0");
-          const opt = document.createElement("option");
-          opt.value = value;
-          opt.textContent = formatMonth(value);
-          if (value === selected) opt.selected = true;
-          group.appendChild(opt);
-        }
-        sel.appendChild(group);
-      }
-    }
-
-    async function populateMonths(preferred) {
-      const sel = document.getElementById("filter-month");
-      const prev = preferred || sel.value || localStorage.getItem(FILTER_KEY) || currentMonth;
-      let dataMonths = [];
-      try {
-        const data = await api("/transactions/months");
-        dataMonths = data.months || [];
-      } catch (e) { dataMonths = []; }
-
-      const years = new Set([parseInt(currentMonth.slice(0, 4), 10)]);
-      for (const m of dataMonths) {
-        if (m) years.add(parseInt(m.slice(0, 4), 10));
-      }
-      if (prev) years.add(parseInt(prev.slice(0, 4), 10));
-
-      const minYear = Math.min(...years);
-      const maxYear = Math.max(...years, parseInt(currentMonth.slice(0, 4), 10));
-
-      monthOptions(minYear, maxYear, prev);
-      if (!sel.value) {
-        sel.value = currentMonth;
-      }
-      localStorage.setItem(FILTER_KEY, sel.value);
-    }
-
     async function api(path, options = {}) {
       const res = await fetch(API + path, { ...options, headers: headers() });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (res.status === 401) {
           localStorage.removeItem(TOKEN_KEY);
-          document.getElementById("login-card").hidden = false;
-          document.getElementById("content").hidden = true;
-          document.getElementById("logout-btn").hidden = true;
-          throw new Error("Token tidak valid, silakan login ulang");
+          showLogin();
+          throw new Error("Sesi habis, silakan login ulang");
         }
         throw new Error(data.detail || JSON.stringify(data));
       }
       return data;
+    }
+
+    function showLogin() {
+      document.getElementById("login-card").hidden = false;
+      document.getElementById("content").hidden = true;
+      document.getElementById("logout-btn").hidden = true;
+    }
+
+    function showContent() {
+      document.getElementById("login-card").hidden = true;
+      document.getElementById("content").hidden = false;
+      document.getElementById("logout-btn").hidden = false;
     }
 
     async function doLogin() {
@@ -764,169 +394,184 @@
       try {
         const data = await api("/login", {
           method: "POST",
-          body: JSON.stringify({ username, password }),
+          body: JSON.stringify({ username, password })
         });
         localStorage.setItem(TOKEN_KEY, data.access_token);
-        document.getElementById("login-card").hidden = true;
-        document.getElementById("content").hidden = false;
-        document.getElementById("logout-btn").hidden = false;
-        await populateMonths();
-        await loadData();
+        showContent();
+        await loadAll();
+        msg("Login berhasil", false);
       } catch (e) { msg(e.message, true); }
     }
 
     function doLogout() {
       localStorage.removeItem(TOKEN_KEY);
-      document.getElementById("login-card").hidden = false;
-      document.getElementById("content").hidden = true;
-      document.getElementById("logout-btn").hidden = true;
+      showLogin();
       msg("Berhasil logout", false);
     }
 
-    async function doCreate() {
-      const dateVal = document.getElementById("date").value;
-      if (!dateVal) { msg("Pilih tanggal transaksi dulu", true); return; }
-      const body = {
-        amount: parseFloat(document.getElementById("amount").value) || 0,
-        type: document.getElementById("type").value,
-        category: document.getElementById("category").value,
-        payment_method: document.getElementById("type").value === "income"
-          ? document.getElementById("payment_method").value
-          : null,
-        date: dateVal || null,
-        month: dateVal ? dateVal.slice(0, 7) : null,
-        description: document.getElementById("description").value || null,
-      };
+    async function loadAll() {
       try {
-        if (editingId) {
-          await api(`/transactions/${editingId}`, { method: "PUT", body: JSON.stringify(body) });
-          msg("Transaksi berhasil diupdate", false);
-        } else {
-          await api("/transactions", { method: "POST", body: JSON.stringify(body) });
-          msg("Transaksi berhasil disimpan", false);
+        const summary = await api("/sales/summary");
+        document.getElementById("sum-revenue").textContent = "Rp " + summary.total_revenue.toLocaleString("id-ID");
+        document.getElementById("sum-sold").textContent = summary.total_items_sold + " pasang";
+        document.getElementById("sum-stock").textContent = summary.total_stock_available + " pasang";
+
+        const prodData = await api("/products");
+        const select = document.getElementById("sale-product-id");
+        select.innerHTML = "";
+        const tbody = document.getElementById("product-body");
+        tbody.innerHTML = "";
+
+        for (const p of prodData.products) {
+          // Dropdown for sales
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          opt.textContent = `${p.brand} ${p.name} (Size: ${p.size} | Stok: ${p.stock} pasang | Rp ${p.price.toLocaleString("id-ID")})`;
+          select.appendChild(opt);
+
+          // Product table
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${p.id}</td>
+            <td><strong>${p.brand}</strong> - ${p.name}</td>
+            <td><span style="background:#38bdf8; color:#0f172a; padding:2px 8px; border-radius:99px; font-weight:600;">Size ${p.size}</span></td>
+            <td>Rp ${p.price.toLocaleString("id-ID")}</td>
+            <td><span style="background:${p.stock > 0 ? '#16a34a' : '#dc2626'}; color:#fff; padding:2px 8px; border-radius:99px;">${p.stock} pasang</span></td>
+            <td>
+              <button onclick="editProduct(${p.id}, '${p.name}', '${p.brand}', ${p.size}, ${p.price}, ${p.stock})">Edit</button>
+              <button class="danger" onclick="deleteProduct(${p.id})">Hapus</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
         }
-        if (dateVal) localStorage.setItem(FILTER_KEY, dateVal.slice(0, 7));
-        editingId = null;
-        document.getElementById("save-btn").textContent = "Simpan";
-        document.getElementById("amount").value = "";
-        document.getElementById("category").value = "";
-        updateCategoryChips();
-        setSource("cash");
-        document.getElementById("date").value = "";
-        document.getElementById("description").value = "";
-        await populateMonths(localStorage.getItem(FILTER_KEY));
-        await loadData();
+
+        const salesData = await api("/sales");
+        const salesBody = document.getElementById("sales-body");
+        salesBody.innerHTML = "";
+        for (const s of salesData.sales) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${s.id}</td>
+            <td>${s.username}</td>
+            <td><strong>${s.product_name}</strong></td>
+            <td>${s.quantity} pasang</td>
+            <td>Rp ${s.total_price.toLocaleString("id-ID")}</td>
+            <td>${s.date || "-"}</td>
+            <td>${s.description || "-"}</td>
+          `;
+          salesBody.appendChild(tr);
+        }
       } catch (e) { msg(e.message, true); }
     }
 
-    function editTx(id) {
-      const tx = txList.find(t => t.id === id);
-      if (!tx) return;
-      setType(tx.type);
-      if (tx.type === "income") setSource(tx.payment_method || "cash");
-      document.getElementById("amount").value = tx.amount;
-      document.getElementById("category").value = tx.category;
-      updateCategoryChips();
-      document.getElementById("date").value = tx.date || (tx.month ? tx.month + "-01" : "");
-      document.getElementById("description").value = tx.description || "";
-      editingId = id;
-      document.getElementById("save-btn").textContent = "Update";
-    }
+    async function doSell() {
+      const product_id = parseInt(document.getElementById("sale-product-id").value);
+      const quantity = parseInt(document.getElementById("sale-quantity").value);
+      const sale_date = document.getElementById("sale-date").value;
+      const description = document.getElementById("sale-description").value;
 
-    async function deleteTx(id) {
+      if (!product_id || !quantity) {
+        msg("Pilih sepatu dan masukkan jumlah beli", true);
+        return;
+      }
+
       try {
-        await api(`/transactions/${id}`, { method: "DELETE" });
-        msg("Transaksi dihapus", false);
-        await populateMonths();
-        await loadData();
+        const res = await api("/sales", {
+          method: "POST",
+          body: JSON.stringify({ product_id, quantity, sale_date: sale_date || null, description: description || null })
+        });
+        msg(res.message, false);
+        document.getElementById("sale-quantity").value = "1";
+        document.getElementById("sale-description").value = "";
+        await loadAll();
       } catch (e) { msg(e.message, true); }
     }
 
-    async function loadData() {
-      let month = document.getElementById("filter-month").value;
-      if (!month) month = localStorage.getItem(FILTER_KEY) || currentMonth;
-      localStorage.setItem(FILTER_KEY, month);
-      document.getElementById("summary-title").textContent = "Ringkasan " + formatMonth(month);
-      document.getElementById("total-income").textContent = "0";
-      document.getElementById("total-expense").textContent = "0";
-      document.getElementById("total-net").textContent = "0";
+    async function saveProduct() {
+      const id = document.getElementById("product-id").value;
+      const name = document.getElementById("prod-name").value;
+      const brand = document.getElementById("prod-brand").value;
+      const size = parseInt(document.getElementById("prod-size").value);
+      const price = parseFloat(document.getElementById("prod-price").value);
+      const stock = parseInt(document.getElementById("prod-stock").value);
 
-      const summary = await api(`/transactions/summary?month=${encodeURIComponent(month)}`);
-      document.getElementById("total-income").textContent = summary.total_income;
-      document.getElementById("total-expense").textContent = summary.total_expense;
-      document.getElementById("total-net").textContent = (summary.total_income - summary.total_expense).toFixed(2);
-      const chart = document.getElementById("category-chart");
-      chart.innerHTML = "";
-      const hasTx = summary.total_income !== 0 || summary.total_expense !== 0 || summary.spending_per_category.length > 0;
-      if (!hasTx) {
-        chart.innerHTML = "<p style='color:#64748b'>Belum ada data bulan ini.</p>";
-      } else if (summary.spending_per_category.length === 0) {
-        chart.innerHTML = "<p style='color:#64748b'>Belum ada pengeluaran.</p>";
-      }
-      const max = Math.max(...summary.spending_per_category.map(c => c.amount), 1);
-      for (const c of summary.spending_per_category) {
-        const row = document.createElement("div");
-        row.className = "bar-row";
-        const label = document.createElement("div");
-        label.className = "label";
-        label.textContent = c.category;
-        const track = document.createElement("div");
-        track.className = "track";
-        const fill = document.createElement("div");
-        fill.className = "fill";
-        fill.style.width = ((c.amount / max) * 100) + "%";
-        const value = document.createElement("div");
-        value.className = "value";
-        value.textContent = c.amount;
-        track.appendChild(fill);
-        row.appendChild(label); row.appendChild(track); row.appendChild(value);
-        chart.appendChild(row);
+      if (!name || !brand || isNaN(size) || isNaN(price) || isNaN(stock)) {
+        msg("Semua field data sepatu harus diisi dengan benar", true);
+        return;
       }
 
-      const data = await api(`/transactions?month=${encodeURIComponent(month)}`);
-      const tbody = document.getElementById("tx-body");
-      tbody.innerHTML = "";
-      for (const tx of data.transactions) {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td>${tx.id}</td><td>${tx.type}</td><td>${tx.amount}</td><td>${tx.category}</td><td>${formatSource(tx.payment_method)}</td><td>${tx.date || tx.month || ""}</td><td>${tx.description || ""}</td><td><button class="danger" onclick="deleteTx(${tx.id})">Hapus</button> <button onclick="editTx(${tx.id})">Edit</button></td>`;
-        tbody.appendChild(tr);
-      }
-      txList = data.transactions;
+      try {
+        if (id) {
+          await api(`/products/${id}`, {
+            method: "PUT",
+            body: JSON.stringify({ name, brand, size, price, stock })
+          });
+          msg("Data sepatu berhasil diupdate", false);
+        } else {
+          await api("/products", {
+            method: "POST",
+            body: JSON.stringify({ name, brand, size, price, stock })
+          });
+          msg("Model sepatu baru berhasil ditambahkan", false);
+        }
+        resetProductForm();
+        await loadAll();
+      } catch (e) { msg(e.message, true); }
     }
 
-    document.getElementById("login-btn").onclick = doLogin;
-    document.getElementById("category").addEventListener("input", updateCategoryChips);
-    window.doCreate = doCreate;
-    window.deleteTx = deleteTx;
-    window.loadData = loadData;
-    window.doLogout = doLogout;
-    window.setType = setType;
-    window.setCategory = setCategory;
+    function editProduct(id, name, brand, size, price, stock) {
+      document.getElementById("product-id").value = id;
+      document.getElementById("prod-name").value = name;
+      document.getElementById("prod-brand").value = brand;
+      document.getElementById("prod-size").value = size;
+      document.getElementById("prod-price").value = price;
+      document.getElementById("prod-stock").value = stock;
+      document.getElementById("product-form-title").textContent = "Edit Sepatu #" + id;
+      document.getElementById("prod-save-btn").textContent = "Update Sepatu";
+      document.getElementById("prod-cancel-btn").hidden = false;
+    }
+
+    function resetProductForm() {
+      document.getElementById("product-id").value = "";
+      document.getElementById("prod-name").value = "";
+      document.getElementById("prod-brand").value = "";
+      document.getElementById("prod-size").value = "";
+      document.getElementById("prod-price").value = "";
+      document.getElementById("prod-stock").value = "";
+      document.getElementById("product-form-title").textContent = "Tambah Model Sepatu Baru";
+      document.getElementById("prod-save-btn").textContent = "Simpan Sepatu";
+      document.getElementById("prod-cancel-btn").hidden = true;
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm("Yakin ingin menghapus sepatu ini dari database?")) return;
+      try {
+        await api(`/products/${id}`, { method: "DELETE" });
+        msg("Sepatu berhasil dihapus", false);
+        await loadAll();
+      } catch (e) { msg(e.message, true); }
+    }
 
     window.addEventListener("load", async () => {
-      setType("expense");
-      document.getElementById("date").value = new Date().toISOString().slice(0, 10);
-      if (!localStorage.getItem(FILTER_KEY)) localStorage.setItem(FILTER_KEY, currentMonth);
+      document.getElementById("sale-date").value = new Date().toISOString().slice(0, 10);
       if (getToken()) {
+        showContent();
         try {
-          document.getElementById("login-card").hidden = true;
-          document.getElementById("content").hidden = false;
-          document.getElementById("logout-btn").hidden = false;
-          await populateMonths();
-          await loadData();
-        } catch (e) {
-          localStorage.removeItem(TOKEN_KEY);
-          document.getElementById("login-card").hidden = false;
-          document.getElementById("content").hidden = true;
-          document.getElementById("logout-btn").hidden = true;
-          if (e.message && !e.message.includes("Token tidak valid")) {
-            msg(e.message, true);
-          } else {
-            msg("", false);
-          }
-        }
+          await loadAll();
+        } catch (e) { showLogin(); }
+      } else {
+        showLogin();
       }
     });
+
+    window.doLogin = doLogin;
+    window.doLogout = doLogout;
+    window.doSell = doSell;
+    window.saveProduct = saveProduct;
+    window.editProduct = editProduct;
+    window.resetProductForm = resetProductForm;
+    window.deleteProduct = deleteProduct;
+    window.loadAll = loadAll;
   </script>
 </body>
 </html>
